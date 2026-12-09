@@ -1,0 +1,106 @@
+/**
+ * 插勃 sf-153 表格 · 粘贴后台日报（Google Apps Script）
+ *
+ * 配合书签按钮「取后台日报」使用：在后台「每日报告」页取到数据（一段 JSON），
+ * 到表格里点菜单「后台数据 → 粘贴日报数据」，粘进去点导入，
+ * 按日期写进「详细数据」和「插勃数据」。只填空格子，已有内容（手填的数或公式）一律不动。
+ *
+ * 安装：表格里 扩展程序 → Apps Script，把本文件全部粘进去保存，回到表格刷新，
+ * 顶部会多出「后台数据」菜单（第一次使用要授权）。
+ */
+
+const DETAIL_SHEET = '详细数据';
+const DETAIL_FIRST_ROW = 6;
+const RAW_SHEET = '插勃数据';
+const RAW_FIRST_ROW = 4;
+
+// 「详细数据」列 ← 后台每日报告字段
+const DETAIL_MAP = {
+  B: 'total_register',               // 注册
+  C: 'total_android_installation',   // 安卓注册
+  D: 'total_web_installation',       // H5注册
+  E: 'total_active',                 // 总日活
+  F: 'total_android_active',         // 安卓总日活
+  G: 'total_web_active',             // H5总日活
+  J: 'keep_1day',                    // 次日留存人数（后台是安卓+H5 合计，写在安卓列）
+  L: 'keep_3day',                    // 3日留存人数
+  N: 'keep_7day',                    // 7日留存人数
+  X: 'total_recharge_amount',        // 充值
+  Z: 'total_recharge_count',         // 日拉起订单
+  AD: 'total_recharge_success_count',// 日支付订单量
+  AE: 'reg_pay_user',                // 日注册订单量（后台的「新增付费人数」）
+  AG: 'total_vip_recharge_amount',   // 日VIP金额
+};
+
+// 「插勃数据」列 ← 后台每日报告字段
+const RAW_MAP = {
+  F: 'total_active',          // 日活
+  G: 'total_register',        // 新增
+  H: 'total_recharge_amount', // 当日充值
+};
+
+function onOpen() {
+  SpreadsheetApp.getUi().createMenu('后台数据')
+    .addItem('粘贴日报数据', 'showImportDialog')
+    .addToUi();
+}
+
+function showImportDialog() {
+  const html = HtmlService.createHtmlOutput(
+    '<div style="font-family:sans-serif">' +
+    '<p>把书签按钮复制的内容粘到下面，点「导入」。只会填空格子。</p>' +
+    '<textarea id="t" style="width:100%;height:220px"></textarea>' +
+    '<p><button id="b" onclick="go()">导入</button> <span id="m"></span></p>' +
+    '<pre id="r" style="white-space:pre-wrap;font-size:12px"></pre></div>' +
+    '<script>function go(){var b=document.getElementById("b");b.disabled=true;' +
+    'document.getElementById("m").textContent="导入中…";' +
+    'google.script.run.withSuccessHandler(function(s){document.getElementById("m").textContent="完成";' +
+    'document.getElementById("r").textContent=s;b.disabled=false})' +
+    '.withFailureHandler(function(e){document.getElementById("m").textContent="出错："+e.message;b.disabled=false})' +
+    '.importReports(document.getElementById("t").value)}</script>'
+  ).setWidth(520).setHeight(460);
+  SpreadsheetApp.getUi().showModalDialog(html, '粘贴后台日报');
+}
+
+function importReports(text) {
+  let rows;
+  try { rows = JSON.parse(text); } catch (e) { throw new Error('内容不是书签按钮复制的数据，请重新复制'); }
+  if (!Array.isArray(rows) || !rows.length) throw new Error('没有数据');
+  const tz = Session.getScriptTimeZone();
+  const out = [];
+  rows.forEach(r => {
+    if (!r || !r.date) return;
+    const dateStr = String(r.date).slice(0, 10);
+    const a = writeRow_(DETAIL_SHEET, DETAIL_FIRST_ROW, 'A', dateStr, DETAIL_MAP, r, tz);
+    const b = writeRow_(RAW_SHEET, RAW_FIRST_ROW, 'B', dateStr, RAW_MAP, r, tz);
+    out.push(dateStr + '：详细数据 ' + (a < 0 ? '找不到这天' : '填了 ' + a + ' 格') +
+      '，插勃数据 ' + (b < 0 ? '找不到这天' : '填了 ' + b + ' 格'));
+  });
+  const missing = Object.values(DETAIL_MAP).filter(k => !(k in rows[0]));
+  if (missing.length) out.push('\n注意：数据里没有这些字段，对应的列没填：' + missing.join(', '));
+  return out.join('\n');
+}
+
+// 按日期找到那一行，只往空格子里写。返回写入格子数；找不到这天返回 -1。
+function writeRow_(sheetName, firstRow, dateCol, dateStr, map, report, tz) {
+  const sh = SpreadsheetApp.getActive().getSheetByName(sheetName);
+  if (!sh) return -1;
+  const lastRow = sh.getLastRow();
+  const dates = sh.getRange(dateCol + firstRow + ':' + dateCol + lastRow).getValues();
+  let row = -1;
+  for (let i = 0; i < dates.length; i++) {
+    const v = dates[i][0];
+    if (v instanceof Date && Utilities.formatDate(v, tz, 'yyyy-MM-dd') === dateStr) { row = firstRow + i; break; }
+  }
+  if (row < 0) return -1;
+  let n = 0;
+  Object.keys(map).forEach(col => {
+    const val = report[map[col]];
+    if (val === null || val === undefined || val === '' || isNaN(Number(val))) return;
+    const cell = sh.getRange(col + row);
+    if (cell.getFormula() || cell.getValue() !== '') return;
+    cell.setValue(Number(val));
+    n++;
+  });
+  return n;
+}

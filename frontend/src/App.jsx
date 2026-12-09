@@ -18,6 +18,7 @@ import ActivityLog from './pages/ActivityLog.jsx';
 import PostReview from './pages/PostReview.jsx';
 import CommunityPost from './pages/CommunityPost.jsx';
 import AppOps from './pages/AppOps.jsx';
+import OpsSop from './pages/OpsSop.jsx';
 import { getToken, getUser } from './api/client.js';
 
 function useTheme() {
@@ -78,6 +79,7 @@ export default function App() {
       <Route path="/post-review" element={guard(<PostReview />, '帖子审核')} />
       <Route path="/community-post" element={guard(<CommunityPost />, '社区发布')} />
       <Route path="/app-ops" element={guard(<AppOps />, 'App 日常运营')} />
+      <Route path="/ops-sop" element={guard(<OpsSop />, '运营 SOP 手册')} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
