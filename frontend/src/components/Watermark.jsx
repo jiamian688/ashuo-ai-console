@@ -2,15 +2,22 @@
 // 只是一层不挡点击的半透明背景,放在任何页面里 <Watermark /> 即可。
 import { getUser } from '../api/client.js';
 
+// 一块「地砖」放两组水印:左上一组、右下错开半格一组,铺开后像错缝地砖一样隔一格出现一次。
+const TILE_W = 360;
+const TILE_H = 240;
+
 function svgTile(lines) {
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-  const text = lines
-    .map((l, i) => `<text x="0" y="${i * 22}" font-size="${i === 0 ? 15 : 13}">${esc(l)}</text>`)
-    .join('');
+  const group = (x, y) =>
+    `<g transform="translate(${x} ${y}) rotate(-20)">` +
+    lines.map((l, i) => `<text x="0" y="${i * 16}">${esc(l)}</text>`).join('') +
+    `</g>`;
   const svg =
-    `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="200">` +
-    `<g transform="translate(40 120) rotate(-22)" fill="#888" fill-opacity="0.16" ` +
-    `font-family="PingFang SC, Microsoft YaHei, sans-serif">${text}</g></svg>`;
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${TILE_W}" height="${TILE_H}">` +
+    `<g fill="#808080" fill-opacity="0.13" font-size="12" font-style="italic" ` +
+    `font-family="PingFang SC, Microsoft YaHei, sans-serif">` +
+    group(30, 70) + group(30 + TILE_W / 2, 70 + TILE_H / 2) +
+    `</g></svg>`;
   return `url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}")`;
 }
 
@@ -26,7 +33,7 @@ export default function Watermark({ label = '内部资料 · 严禁外传' }) {
         inset: 0,
         zIndex: 50,
         pointerEvents: 'none',
-        backgroundImage: svgTile([name, label, today]),
+        backgroundImage: svgTile([`${name} · ${today}`, label]),
         backgroundRepeat: 'repeat',
       }}
     />
