@@ -2,6 +2,7 @@
 // 新增一篇 SOP:往下面 SOPS 数组里加一项即可。
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import SopEditor from './SopEditor.jsx';
 import Watermark from '../components/Watermark.jsx';
 import bookmarkletCode from '../sop/dailyReportBookmarklet.txt?raw';
 import sheetImportCode from '../sop/sheetImport.gs.txt?raw';
@@ -75,8 +76,7 @@ const SOPS = [
   },
   {
     key: 'adult-video',
-    // 正文在云端在线文档里编辑(带水印、可拖截图),这里只放入口
-    link: 'https://claude.ai/artifact/APPWc73hPrWYsDtHJ1Gfs1',
+    editable: true, // 管理员可在工作台直接编辑、传截图;同事只读(内容存服务器,见 backend/src/routes/sop.js)
     icon: '🎬',
     title: '成人视频运营',
     meta: '内容待补充',
@@ -165,13 +165,7 @@ function SopDetail({ sop, onBack }) {
         </div>
         <div className="card-body sop-body">
           <p className="sop-summary">{sop.summary}</p>
-          {sop.link && (
-            <div className="sop-link">
-              <a className="sop-link-btn" href={sop.link} target="_blank" rel="noopener noreferrer">📄 打开在线 SOP 文档</a>
-              <span className="muted">完整内容在在线文档里，带水印；可直接打字、拖截图编辑，自动保存到云端</span>
-            </div>
-          )}
-          {sop.link ? null : sop.sections.map((s) => (
+          {sop.editable ? <SopEditor sop={sop} onZoom={setZoom} /> : sop.sections.map((s) => (
             <section key={s.title}>
               <h3>{s.title}</h3>
               {s.steps && <ol>{li(s.steps)}</ol>}
