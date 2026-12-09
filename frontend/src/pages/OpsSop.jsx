@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Watermark from '../components/Watermark.jsx';
+import SopEditor from './SopEditor.jsx';
 import bookmarkletCode from '../sop/dailyReportBookmarklet.txt?raw';
 import sheetImportCode from '../sop/sheetImport.gs.txt?raw';
 
@@ -75,6 +76,7 @@ const SOPS = [
   },
   {
     key: 'adult-video',
+    editable: true, // 可在页面上直接编辑,内容存本机浏览器
     icon: '🎬',
     title: '成人视频运营',
     meta: '内容待补充',
@@ -86,7 +88,7 @@ const SOPS = [
       { title: '违规检查', bullets: ['（待补充：可参考表格「违规关键词库」）'] },
       {
         title: '怎么补充这篇 SOP',
-        bullets: ['把每一步的说明和截图发给负责人，会整理成带图的步骤；截图点开可放大查看。'],
+        bullets: ['点上方「✏️ 编辑」直接打字；截图拖进来或按 Ctrl+V 粘贴即可，写完点「完成」。'],
       },
     ],
   },
@@ -167,7 +169,7 @@ function SopDetail({ sop, onBack }) {
         </div>
         <div className="card-body sop-body">
           <p className="sop-summary">{sop.summary}</p>
-          {sop.sections.map((s) => (
+          {sop.editable ? <SopEditor sop={sop} onZoom={setZoom} /> : sop.sections.map((s) => (
             <section key={s.title}>
               <h3>{s.title}</h3>
               {s.steps && <ol>{li(s.steps)}</ol>}
