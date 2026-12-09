@@ -2,6 +2,7 @@
 // 新增一篇 SOP:往下面 SOPS 数组里加一项即可。
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import Watermark from '../components/Watermark.jsx';
 import bookmarkletCode from '../sop/dailyReportBookmarklet.txt?raw';
 import sheetImportCode from '../sop/sheetImport.gs.txt?raw';
 
@@ -143,6 +144,7 @@ export default function OpsSop() {
 
   return (
     <div className="page">
+      <Watermark />
       {open ? (
         <SopDetail sop={open} onBack={() => setOpenKey(null)} />
       ) : (
