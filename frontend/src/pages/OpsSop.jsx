@@ -73,7 +73,61 @@ const SOPS = [
       ],
     },
   },
+  {
+    key: 'adult-video',
+    icon: '🎬',
+    title: '成人视频运营',
+    meta: '内容待补充',
+    summary: '成人视频板块的日常运营流程：上新、标签分类、数据复盘、违规检查。',
+    sections: [
+      { title: '每日上新', steps: ['（待补充：选片 → 剪辑 / 封面 → 打标签 → 上架）'] },
+      { title: '标签与分类规范', bullets: ['（待补充：可参考表格「视频标签」「视频模块—slf」）'] },
+      { title: '数据复盘与调整', bullets: ['（待补充：看哪些播放数据、什么情况调整推荐位或下架）'] },
+      { title: '违规检查', bullets: ['（待补充：可参考表格「违规关键词库」）'] },
+      {
+        title: '怎么补充这篇 SOP',
+        bullets: ['把每一步的说明和截图发给负责人，会整理成带图的步骤；截图点开可放大查看。'],
+      },
+    ],
+  },
 ];
+
+// 步骤可以是一段文字,也可以是 { text, images: ['/sop-images/xxx/1.png', ...] } 带插图。
+// 图片放在 frontend/public/sop-images/<SOP key>/ 下,路径以 /sop-images/ 开头。
+function Figures({ images, onOpen }) {
+  if (!images?.length) return null;
+  return (
+    <div className="sop-figs">
+      {images.map((img) => {
+        const src = typeof img === 'string' ? img : img.src;
+        const caption = typeof img === 'string' ? '' : img.caption;
+        return (
+          <figure key={src} className="sop-fig" onClick={() => onOpen(src)}>
+            <img src={src} alt={caption || '步骤截图'} loading="lazy" />
+            {caption && <figcaption>{caption}</figcaption>}
+          </figure>
+        );
+      })}
+    </div>
+  );
+}
+
+function Item({ x, onOpen }) {
+  if (x && typeof x === 'object' && !x.$$typeof && 'text' in x) {
+    return <>{x.text}<Figures images={x.images} onOpen={onOpen} /></>;
+  }
+  return x;
+}
+
+function Lightbox({ src, onClose }) {
+  if (!src) return null;
+  return (
+    <div className="sop-lightbox" onClick={onClose}>
+      <img src={src} alt="" />
+      <span className="sop-lightbox-hint">点击任意处关闭</span>
+    </div>
+  );
+}
 
 function CopyBox({ code, label }) {
   const [done, setDone] = useState(false);
@@ -100,8 +154,11 @@ function CopyBox({ code, label }) {
 }
 
 function SopDetail({ sop, onBack }) {
+  const [zoom, setZoom] = useState(null);
+  const li = (arr) => arr.map((x, i) => <li key={i}><Item x={x} onOpen={setZoom} /></li>);
   return (
     <>
+      <Lightbox src={zoom} onClose={() => setZoom(null)} />
       <button className="back-btn" onClick={onBack}>← 返回 SOP 列表</button>
       <div className="card" style={{ marginTop: 16 }}>
         <div className="card-head">
@@ -113,8 +170,9 @@ function SopDetail({ sop, onBack }) {
           {sop.sections.map((s) => (
             <section key={s.title}>
               <h3>{s.title}</h3>
-              {s.steps && <ol>{s.steps.map((x, i) => <li key={i}>{x}</li>)}</ol>}
-              {s.bullets && <ul>{s.bullets.map((x, i) => <li key={i}>{x}</li>)}</ul>}
+              {s.steps && <ol>{li(s.steps)}</ol>}
+              {s.bullets && <ul>{li(s.bullets)}</ul>}
+              <Figures images={s.images} onOpen={setZoom} />
             </section>
           ))}
         </div>
@@ -126,7 +184,7 @@ function SopDetail({ sop, onBack }) {
             {sop.setup.items.map((it) => (
               <section key={it.title}>
                 <h3>{it.title}</h3>
-                <ol>{it.steps.map((x, i) => <li key={i}>{x}</li>)}</ol>
+                <ol>{li(it.steps)}</ol>
                 {it.code && <CopyBox code={it.code} label={it.copyLabel} />}
               </section>
             ))}
