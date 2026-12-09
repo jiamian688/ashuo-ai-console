@@ -53,4 +53,5 @@ export const TOOLS = [
     ],
   },
   { key: 'appOps', icon: '📱', tint: '#e6f4fe', color: '#0284c7', title: 'App 日常运营', desc: '用户列表 · 兑换码 · 订单列表 · 上下分', to: '/app-ops' },
+  { key: 'opsSop', icon: '📋', tint: '#fff4e5', color: '#d97706', title: '运营 SOP 手册', desc: '每日数据填表 · 标准操作流程 · 脚本一键复制', to: '/ops-sop' },
 ];
