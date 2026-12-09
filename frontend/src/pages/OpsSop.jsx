@@ -2,6 +2,7 @@
 // 新增一篇 SOP:往下面 SOPS 数组里加一项即可。
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import SopEditor from './SopEditor.jsx';
 import Watermark from '../components/Watermark.jsx';
 import bookmarkletCode from '../sop/dailyReportBookmarklet.txt?raw';
 import sheetImportCode from '../sop/sheetImport.gs.txt?raw';
@@ -75,6 +76,7 @@ const SOPS = [
   },
   {
     key: 'adult-video',
+    editable: true, // 管理员可在工作台直接编辑、传截图;同事只读(内容存服务器,见 backend/src/routes/sop.js)
     icon: '🎬',
     title: '成人视频运营',
     meta: '内容待补充',
@@ -84,10 +86,6 @@ const SOPS = [
       { title: '标签与分类规范', bullets: ['（待补充：可参考表格「视频标签」「视频模块—slf」）'] },
       { title: '数据复盘与调整', bullets: ['（待补充：看哪些播放数据、什么情况调整推荐位或下架）'] },
       { title: '违规检查', bullets: ['（待补充：可参考表格「违规关键词库」）'] },
-      {
-        title: '怎么补充这篇 SOP',
-        bullets: ['把每一步的说明和截图发给负责人，会整理成带图的步骤；截图点开可放大查看。'],
-      },
     ],
   },
 ];
@@ -167,7 +165,7 @@ function SopDetail({ sop, onBack }) {
         </div>
         <div className="card-body sop-body">
           <p className="sop-summary">{sop.summary}</p>
-          {sop.sections.map((s) => (
+          {sop.editable ? <SopEditor sop={sop} onZoom={setZoom} /> : sop.sections.map((s) => (
             <section key={s.title}>
               <h3>{s.title}</h3>
               {s.steps && <ol>{li(s.steps)}</ol>}

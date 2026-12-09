@@ -37,7 +37,21 @@ async function request(path, options = {}) {
   return data;
 }
 
+// SOP 截图要带登录 token 才能取,所以用 fetch 拿成 blob 再显示
+export async function fetchSopImage(key, imageId) {
+  const res = await fetch(`${BASE}/api/sop/${key}/images/${imageId}`, { headers: { Authorization: `Bearer ${getToken()}` } });
+  if (!res.ok) throw new Error(`图片加载失败 (${res.status})`);
+  return URL.createObjectURL(await res.blob());
+}
+
 export const api = {
+  getSop: (key) => request(`/sop/${key}`),
+  saveSop: (key, blocks) => request(`/sop/${key}`, { method: 'PUT', body: JSON.stringify({ blocks }) }),
+  uploadSopImage: (key, blob) => {
+    const fd = new FormData();
+    fd.append('file', blob, 'shot');
+    return request(`/sop/${key}/images`, { method: 'POST', body: fd });
+  },
   login: (username, password) =>
     request('/auth/login', { method: 'POST', body: JSON.stringify({ username, password }) }),
   logout: () => request('/auth/logout', { method: 'POST' }),
