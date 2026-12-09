@@ -50,9 +50,10 @@ textarea.h{font-size:20px;font-weight:700}
 <div class="wrap" id="app">
   <h1>成人视频运营</h1>
   <p class="sub">运营 SOP 手册 · 内部资料</p>
-  <div class="bar" id="bar"><span class="msg" id="msg">正在加载…</span></div>
+  <div class="bar" id="bar"><span class="msg" id="msg"></span></div>
   <div id="list"></div>
 </div>
+<script type="application/json" id="snap">[{"id": "s01", "type": "text", "text": "成人视频板块的日常运营流程：同步上新、标签分类、金币设置，发布上架", "caption": "", "order": 1000}, {"id": "s02", "type": "heading", "text": "同步流程", "caption": "", "order": 2000}, {"id": "s03", "type": "text", "text": "1. 从内容中台/老司机选中视频，同步选插勃项目，直接同步即可，如遇到视频资源的左边选中按钮为黑色，就说明资源已经有同步，可以跳过这个即可，根据视频分类及各板块组件来同步资源", "caption": "", "order": 3000}, {"id": "s04", "type": "heading", "text": "标签与分类规范", "caption": "", "order": 4000}, {"id": "s05", "type": "text", "text": "首先资源同步后在资源管理-视频列表左上角，选审核中，创建日期选当天，会显示所有新同步未发布的内容，首先分类，如果是一级分类下有小分类的情况下，比如成人二次元是一级分类，下面的cos合集是二级分类，可以把属于cos合集的视频分类到成人归类下，然后设置18+，再修改（批量修改视频类型），把成人视频改成（国产-横幅），第一个就是默认，直接确认即可，如果是动漫视频改成动漫即可，标签对应cos合集，这样视频会自动归集到cos合集下，如果只有一级分类，无二级分类到情况，比如调教一级分类，直接在视频列表批量点更改类别-修改分类为调教即可", "caption": "", "order": 5000}, {"id": "s06", "type": "heading", "text": "金币设置与上架", "caption": "", "order": 6000}, {"id": "s07", "type": "text", "text": "500秒以下的视频可以设置VIP，500分钟及以上的视频根据封面和视频质量设置4-5金币，如果500秒以上视频较少，根据视频情况优先依次选400秒以上设置金币，尽量保持VIP和金币各设置一半，就比如30个视频，设置15个金币，再设置15个VIP，或者多设置几个VIP，吸引用户充值VIP。都修改后直接点（批量发布）上架就行", "caption": "", "order": 7000}, {"id": "s08", "type": "heading", "text": "前端检查", "caption": "", "order": 8000}, {"id": "s09", "type": "text", "text": "可以根据视频质量，视频排序可以调整", "caption": "", "order": 9000}]</script>
 <div class="drop">松开鼠标，把截图加进 SOP</div>
 <div class="lb" id="lb"><img alt="截图大图"></div>
 <input type="file" id="file" accept="image/*" multiple hidden>
@@ -61,7 +62,10 @@ textarea.h{font-size:20px;font-weight:700}
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
-let db = null, assets = null, canEdit = false, editing = false, blocks = [], lastFocus = null, loaded = false;
+// 内容快照直接写在页面里:不登录、网络慢也能马上看到;登录后再自动换成云端最新内容
+let snap = [];
+try { snap = JSON.parse(document.getElementById('snap').textContent); } catch {}
+let db = null, assets = null, canEdit = false, editing = false, blocks = snap, lastFocus = null, loaded = false;
 const msg = (t) => { $('#msg').textContent = t; };
 
 // ---------- 水印：昵称 + 日期 + 内部资料，斜体、半透明、交错平铺 ----------
@@ -166,7 +170,7 @@ document.addEventListener('click', async (e) => {
   if (e.target.closest('#lb')) { $('#lb').classList.remove('on'); return; }
   const btn = e.target.closest('button[data-act]'); if (!btn) return;
   const act = btn.dataset.act, id = btn.closest('.blk')?.dataset.id;
-  if (act === 'edit') { editing = true; bar(); render(); }
+  if (act === 'edit') { if (!db) { msg('云端还没连上，请稍等几秒再点'); return; } editing = true; bar(); render(); }
   else if (act === 'done') { editing = false; bar(); render(); msg('已保存到云端'); }
   else if (act === 'add-heading') add('heading');
   else if (act === 'add-text') add('text');
@@ -201,24 +205,23 @@ document.addEventListener('paste', (e) => {
 });
 
 // ---------- 启动 ----------
-(async () => {
-  const user = await claude.use('user');
-  if (user) {
-    try { const me = await user.me(); watermark(me?.name || ''); } catch {}
-    try { canEdit = !!(await user.canEdit()); } catch {}
-  }
-  db = await claude.use('db');
-  if (canEdit) assets = await claude.use('assets');
-  bar();
-  if (!db) { msg('请先登录 claude.ai 后查看'); $('#list').innerHTML = '<div class="empty">登录后才能看到内容。</div>'; return; }
-  const t = setTimeout(() => { if (!loaded) msg('加载较慢，请检查网络'); }, 10000);
-  col().orderBy('order').onSnapshot((snap) => {
-    clearTimeout(t); loaded = true;
-    blocks = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-    if (!editing) msg(blocks.length ? '' : '');
-    render();
-  }, (err) => { clearTimeout(t); msg('读取失败：' + (err?.message || err)); });
-})();
+const use = (n) => { try { return Promise.resolve(window.claude?.use ? window.claude.use(n) : null).catch(() => null); } catch { return Promise.resolve(null); } };
+bar(); render();
+use('user').then(async (user) => {
+  if (!user) return;
+  try { const me = await user.me(); if (me?.name) watermark(me.name); } catch {}
+  try { canEdit = !!(await user.canEdit()); } catch {}
+  if (canEdit) { assets = await use('assets'); bar(); render(); }
+});
+use('db').then((d) => {
+  if (!d) return;
+  db = d;
+  col().orderBy('order').onSnapshot((snapDocs) => {
+    loaded = true;
+    const live = snapDocs.docs.map((x) => ({ id: x.id, ...x.data() }));
+    if (live.length || !snapDocs.metadata?.fromCache) { blocks = live; render(); }
+  }, () => {});
+});
 }
 </script>
 </body>
