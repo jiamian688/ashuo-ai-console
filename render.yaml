@@ -29,8 +29,3 @@ services:
         sync: false
       - key: X_ACCESS_SECRET
         sync: false
-      # 运营 SOP 在线编辑的内容存到私有 GitHub 仓库(免费盘重启会丢),见 backend/src/routes/sop.js
-      - key: SOP_GITHUB_REPO
-        sync: false
-      - key: SOP_GITHUB_TOKEN
-        sync: false
