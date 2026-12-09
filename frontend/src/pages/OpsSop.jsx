@@ -3,7 +3,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Watermark from '../components/Watermark.jsx';
-import SopEditor from './SopEditor.jsx';
 import bookmarkletCode from '../sop/dailyReportBookmarklet.txt?raw';
 import sheetImportCode from '../sop/sheetImport.gs.txt?raw';
 
@@ -76,7 +75,8 @@ const SOPS = [
   },
   {
     key: 'adult-video',
-    editable: true, // 可在页面上直接编辑,内容存本机浏览器
+    // 正文在云端在线文档里编辑(带水印、可拖截图),这里只放入口
+    link: 'https://claude.ai/artifact/APPWc73hPrWYsDtHJ1Gfs1',
     icon: '🎬',
     title: '成人视频运营',
     meta: '内容待补充',
@@ -86,10 +86,6 @@ const SOPS = [
       { title: '标签与分类规范', bullets: ['（待补充：可参考表格「视频标签」「视频模块—slf」）'] },
       { title: '数据复盘与调整', bullets: ['（待补充：看哪些播放数据、什么情况调整推荐位或下架）'] },
       { title: '违规检查', bullets: ['（待补充：可参考表格「违规关键词库」）'] },
-      {
-        title: '怎么补充这篇 SOP',
-        bullets: ['点上方「✏️ 编辑」直接打字；截图拖进来或按 Ctrl+V 粘贴即可，写完点「完成」。'],
-      },
     ],
   },
 ];
@@ -169,7 +165,13 @@ function SopDetail({ sop, onBack }) {
         </div>
         <div className="card-body sop-body">
           <p className="sop-summary">{sop.summary}</p>
-          {sop.editable ? <SopEditor sop={sop} onZoom={setZoom} /> : sop.sections.map((s) => (
+          {sop.link && (
+            <div className="sop-link">
+              <a className="sop-link-btn" href={sop.link} target="_blank" rel="noopener noreferrer">📄 打开在线 SOP 文档</a>
+              <span className="muted">完整内容在在线文档里，带水印；可直接打字、拖截图编辑，自动保存到云端</span>
+            </div>
+          )}
+          {sop.link ? null : sop.sections.map((s) => (
             <section key={s.title}>
               <h3>{s.title}</h3>
               {s.steps && <ol>{li(s.steps)}</ol>}
