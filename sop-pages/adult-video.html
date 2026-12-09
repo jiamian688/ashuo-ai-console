@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>成人视频运营 SOP</title>
+<meta name="claude:search" content="一份可在线编辑的运营标准流程（SOP）文档页，带全屏斜向平铺水印。编辑者可以直接打字、拖入或粘贴截图，内容保存在云端，查看者只读。类似团队内部 wiki / 操作手册。">
+<style>
+/* VOICE: 内部操作手册，安静、清楚，像一本打印好的流程册
+   IDEA: 带水印的内部文件——正文干净，水印像地板砖一样铺满
+   PICTURE: 正文本身（标题/文字/截图块）就是主体
+   COLOUR and TYPE: 白底深字，站点主色 #6c5ce7 做唯一强调；Noto Sans SC
+   LAYOUT: 单栏 760px，顶部工具条，块状内容，截图可点开大图 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15161c);--panel:light-dark(#f6f6fa,#1e2029);--ink:light-dark(#1d1e26,#e8e8ef);--mute:light-dark(#6b6d7a,#9a9cab);--line:light-dark(#e4e4ec,#2c2e3a);--pri:#6c5ce7;--pri-soft:light-dark(#efeefe,#25213f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:760px;margin:0 auto;padding:clamp(24px,4vw,48px) max(5vw,16px) 96px}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.1;margin:0 0 6px;text-wrap:balance}
+.sub{color:var(--mute);margin:0 0 20px;font-size:14px}
+.bar{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 0;background:var(--bg);border-bottom:1px solid var(--line);margin-bottom:20px}
+.bar .msg{margin-left:auto;font-size:13px;color:var(--mute)}
+button{font:inherit;font-size:15px;min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--pri)}button:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+button.pri{background:var(--pri);border-color:var(--pri);color:#fff}
+.blk{position:relative;margin:0 0 14px}
+.blk h2{font-size:22px;line-height:1.3;margin:28px 0 8px;padding-left:12px;border-left:4px solid var(--pri)}
+.blk p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.blk figure{margin:6px 0;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px}
+.blk figure img{display:block;max-width:100%;border-radius:8px;cursor:zoom-in;margin:0 auto}
+.blk figcaption{font-size:13px;color:var(--mute);text-align:center;padding-top:6px}
+.editing .blk{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 10px 10px 12px}
+.editing .blk h2{margin:0}
+textarea,input.cap{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;resize:vertical}
+textarea.h{font-size:20px;font-weight:700}
+.ops{display:flex;gap:6px;justify-content:flex-end;margin-bottom:6px}
+.ops button{min-height:32px;min-width:36px;padding:0 8px;font-size:14px}
+.tag{font-size:12px;color:var(--mute);margin-right:auto;align-self:center}
+.drop{display:none;position:fixed;inset:0;z-index:60;background:color-mix(in srgb,var(--pri) 14%,transparent);border:3px dashed var(--pri);place-items:center;font-size:22px;font-weight:700;color:var(--pri);pointer-events:none}
+.dragging .drop{display:grid}
+.empty{padding:40px 0;text-align:center;color:var(--mute)}
+.lb{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.85);display:none;place-items:center;padding:16px;cursor:zoom-out}
+.lb.on{display:grid}.lb img{max-width:100%;max-height:100%;border-radius:8px}
+#wm{position:fixed;inset:0;z-index:50;pointer-events:none;background-repeat:repeat}
+@media print{#wm{position:fixed}}
+</style>
+</head>
+<body>
+<div id="wm" aria-hidden="true"></div>
+<div class="wrap" id="app">
+  <h1>成人视频运营</h1>
+  <p class="sub">运营 SOP 手册 · 内部资料</p>
+  <div class="bar" id="bar"><span class="msg" id="msg">正在加载…</span></div>
+  <div id="list"></div>
+</div>
+<div class="drop">松开鼠标，把截图加进 SOP</div>
+<div class="lb" id="lb"><img alt="截图大图"></div>
+<input type="file" id="file" accept="image/*" multiple hidden>
+<script>
+{
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+let db = null, assets = null, canEdit = false, editing = false, blocks = [], lastFocus = null, loaded = false;
+const msg = (t) => { $('#msg').textContent = t; };
+
+// ---------- 水印：昵称 + 日期 + 内部资料，斜体、半透明、交错平铺 ----------
+function watermark(name) {
+  const lines = [name || '内部成员', today(), '内部资料 · 严禁外传'];
+  const g = (x, y) => `<g transform="translate(${x} ${y}) rotate(-20)">${lines.map((l, i) => `<text y="${i * 18}">${esc(l)}</text>`).join('')}</g>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="360" height="240"><g font-family="sans-serif" font-size="12" font-style="italic" fill="#6c5ce7" fill-opacity="0.16">${g(30, 70)}${g(210, 190)}</g></svg>`;
+  $('#wm').style.backgroundImage = `url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}")`;
+}
+watermark('');
+
+// ---------- 渲染 ----------
+function view() {
+  if (!blocks.length) return `<div class="empty">${canEdit ? '还没有内容，点上方「✏️ 编辑」开始写。' : '内容整理中，稍后再来看。'}</div>`;
+  return blocks.map((b) => {
+    if (b.type === 'heading') return `<div class="blk"><h2>${esc(b.text)}</h2></div>`;
+    if (b.type === 'image') return `<div class="blk"><figure><img src="/_blob/${esc(b.assetId)}" alt="${esc(b.caption || '截图')}" loading="lazy" data-zoom>${b.caption ? `<figcaption>${esc(b.caption)}</figcaption>` : ''}</figure></div>`;
+    return `<div class="blk"><p>${esc(b.text)}</p></div>`;
+  }).join('');
+}
+function edit() {
+  const label = { heading: '标题', text: '文字', image: '截图' };
+  const body = blocks.map((b, i) => `<div class="blk" data-id="${esc(b.id)}">
+    <div class="ops"><span class="tag">${label[b.type] || '文字'}</span>
+      <button data-act="up" ${i === 0 ? 'disabled' : ''} aria-label="上移">↑</button>
+      <button data-act="down" ${i === blocks.length - 1 ? 'disabled' : ''} aria-label="下移">↓</button>
+      <button data-act="del" aria-label="删除">✕</button></div>
+    ${b.type === 'image'
+      ? `<figure><img src="/_blob/${esc(b.assetId)}" alt="截图" data-zoom></figure><input class="cap" data-f="caption" placeholder="图片说明（可不填）" value="${esc(b.caption)}">`
+      : `<textarea class="${b.type === 'heading' ? 'h' : ''}" data-f="text" rows="${b.type === 'heading' ? 1 : Math.max(3, String(b.text || '').split('\n').length + 1)}" placeholder="${b.type === 'heading' ? '小标题' : '在这里打字…'}">${esc(b.text)}</textarea>`}
+  </div>`).join('');
+  return body || '<div class="empty">点「+ 标题」「+ 文字」开始，截图直接拖进页面或 Ctrl+V 粘贴。</div>';
+}
+function bar() {
+  if (!canEdit) { $('#bar').innerHTML = '<span class="msg" id="msg"></span>'; return; }
+  $('#bar').innerHTML = editing
+    ? `<button class="pri" data-act="done">完成</button><button data-act="add-heading">+ 标题</button><button data-act="add-text">+ 文字</button>${assets ? '<button data-act="add-image">+ 截图</button>' : ''}<span class="msg" id="msg">编辑中，自动保存到云端</span>`
+    : `<button class="pri" data-act="edit">✏️ 编辑</button><span class="msg" id="msg"></span>`;
+}
+function render() {
+  // 编辑时正在输入的框不重绘，避免光标跳走
+  if (editing && document.activeElement && $('#list').contains(document.activeElement)) {
+    const ids = [...document.querySelectorAll('#list .blk')].map((e) => e.dataset.id).join();
+    if (ids === blocks.map((b) => b.id).join()) return;
+  }
+  $('#app').classList.toggle('editing', editing);
+  $('#list').innerHTML = editing ? edit() : view();
+}
+
+// ---------- 写入 ----------
+const col = () => db.collection('blocks');
+const timers = {};
+function saveField(id, field, value) {
+  const b = blocks.find((x) => x.id === id); if (!b) return;
+  b[field] = value;
+  clearTimeout(timers[id + field]);
+  timers[id + field] = setTimeout(async () => {
+    try { await col().doc(id).update({ [field]: value }); msg('已保存 ' + new Date().toLocaleTimeString()); }
+    catch (e) { msg('保存失败，请检查网络后再改一下'); }
+  }, 600);
+}
+function orderAfter(id) {
+  const i = id ? blocks.findIndex((b) => b.id === id) : -1;
+  if (i < 0) return (blocks.at(-1)?.order ?? 0) + 1000;
+  const next = blocks[i + 1];
+  return next ? (blocks[i].order + next.order) / 2 : blocks[i].order + 1000;
+}
+async function add(type, extra = {}) {
+  const id = 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const row = { type, text: '', caption: '', order: orderAfter(lastFocus), ...extra };
+  lastFocus = id;
+  try { await col().doc(id).set(row); msg('已添加'); } catch (e) { msg('添加失败：' + (e.message || e)); }
+  setTimeout(() => document.querySelector(`[data-id="${id}"] textarea`)?.focus(), 300);
+}
+async function addImages(files) {
+  if (!assets) { msg('只有编辑者可以加截图'); return; }
+  for (const f of files) {
+    if (!f.type.startsWith('image/')) continue;
+    msg('正在上传截图…');
+    try {
+      const blob = await shrink(f);
+      const a = await assets.upload(blob);
+      await add('image', { assetId: a.id });
+    } catch (e) { msg('上传失败：' + (e.message || e)); }
+  }
+}
+async function shrink(file) {
+  try {
+    const bmp = await createImageBitmap(file);
+    const s = Math.min(1, 1600 / bmp.width);
+    if (s === 1 && file.size < 900000) return file;
+    const c = document.createElement('canvas'); c.width = Math.round(bmp.width * s); c.height = Math.round(bmp.height * s);
+    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+    return await new Promise((r) => c.toBlob((b) => r(b || file), 'image/webp', 0.85));
+  } catch { return file; }
+}
+
+// ---------- 事件 ----------
+document.addEventListener('click', async (e) => {
+  const z = e.target.closest('[data-zoom]');
+  if (z) { $('#lb img').src = z.src; $('#lb').classList.add('on'); return; }
+  if (e.target.closest('#lb')) { $('#lb').classList.remove('on'); return; }
+  const btn = e.target.closest('button[data-act]'); if (!btn) return;
+  const act = btn.dataset.act, id = btn.closest('.blk')?.dataset.id;
+  if (act === 'edit') { editing = true; bar(); render(); }
+  else if (act === 'done') { editing = false; bar(); render(); msg('已保存到云端'); }
+  else if (act === 'add-heading') add('heading');
+  else if (act === 'add-text') add('text');
+  else if (act === 'add-image') $('#file').click();
+  else if (act === 'up' || act === 'down') {
+    const i = blocks.findIndex((b) => b.id === id), j = act === 'up' ? i - 1 : i + 1;
+    if (j < 0 || j >= blocks.length) return;
+    const a = blocks[i], b = blocks[j];
+    try { await col().doc(a.id).update({ order: b.order }); await col().doc(b.id).update({ order: a.order }); } catch { msg('移动失败'); }
+  } else if (act === 'del') {
+    const b = blocks.find((x) => x.id === id);
+    if (btn.dataset.sure !== '1') { btn.dataset.sure = '1'; btn.textContent = '确认删除'; setTimeout(() => { btn.dataset.sure = ''; btn.textContent = '✕'; }, 3000); return; }
+    try { await col().doc(id).delete(); if (b?.assetId && assets) assets.delete(b.assetId).catch(() => {}); msg('已删除'); } catch { msg('删除失败'); }
+  }
+});
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') $('#lb').classList.remove('on'); });
+$('#list').addEventListener('input', (e) => {
+  const f = e.target.dataset.f; if (!f) return;
+  saveField(e.target.closest('.blk').dataset.id, f, e.target.value);
+});
+$('#list').addEventListener('focusin', (e) => { const b = e.target.closest('.blk'); if (b) lastFocus = b.dataset.id; });
+$('#file').addEventListener('change', (e) => { addImages([...e.target.files]); e.target.value = ''; });
+let dragN = 0;
+document.addEventListener('dragenter', (e) => { if (editing && e.dataTransfer?.types.includes('Files')) { dragN++; document.body.classList.add('dragging'); } });
+document.addEventListener('dragleave', () => { if (--dragN <= 0) { dragN = 0; document.body.classList.remove('dragging'); } });
+document.addEventListener('dragover', (e) => { if (editing) e.preventDefault(); });
+document.addEventListener('drop', (e) => { if (!editing) return; e.preventDefault(); dragN = 0; document.body.classList.remove('dragging'); addImages([...e.dataTransfer.files]); });
+document.addEventListener('paste', (e) => {
+  if (!editing) return;
+  const imgs = [...(e.clipboardData?.items || [])].filter((i) => i.type.startsWith('image/')).map((i) => i.getAsFile()).filter(Boolean);
+  if (imgs.length) { e.preventDefault(); addImages(imgs); }
+});
+
+// ---------- 启动 ----------
+(async () => {
+  const user = await claude.use('user');
+  if (user) {
+    try { const me = await user.me(); watermark(me?.name || ''); } catch {}
+    try { canEdit = !!(await user.canEdit()); } catch {}
+  }
+  db = await claude.use('db');
+  if (canEdit) assets = await claude.use('assets');
+  bar();
+  if (!db) { msg('请先登录 claude.ai 后查看'); $('#list').innerHTML = '<div class="empty">登录后才能看到内容。</div>'; return; }
+  const t = setTimeout(() => { if (!loaded) msg('加载较慢，请检查网络'); }, 10000);
+  col().orderBy('order').onSnapshot((snap) => {
+    clearTimeout(t); loaded = true;
+    blocks = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    if (!editing) msg(blocks.length ? '' : '');
+    render();
+  }, (err) => { clearTimeout(t); msg('读取失败：' + (err?.message || err)); });
+})();
+}
+</script>
+</body>
+</html>
