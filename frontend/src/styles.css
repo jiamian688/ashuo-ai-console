@@ -741,3 +741,11 @@ table.daily-detail tbody td:first-child { text-align: left; white-space: nowrap;
 .sop-copy { display: flex; align-items: center; gap: 12px; margin-top: 10px; }
 .sop-copy-hint { font-size: 12px; color: var(--text-faint); }
 .sop-copy .btn-primary { padding: 8px 18px; border-radius: 8px; }
+
+.sop-figs { display: flex; flex-wrap: wrap; gap: 12px; margin: 8px 0 12px; }
+.sop-fig { margin: 0; width: 260px; cursor: zoom-in; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--surface-2); }
+.sop-fig img { display: block; width: 100%; height: 160px; object-fit: cover; }
+.sop-fig figcaption { font-size: 12px; color: var(--text-soft); padding: 6px 10px; line-height: 1.5; }
+.sop-lightbox { position: fixed; inset: 0; z-index: 40; background: rgba(15,15,30,.78); display: grid; place-items: center; cursor: zoom-out; padding: 32px; }
+.sop-lightbox img { max-width: 100%; max-height: 100%; border-radius: 8px; box-shadow: 0 10px 40px rgba(0,0,0,.4); }
+.sop-lightbox-hint { position: absolute; bottom: 14px; left: 0; right: 0; text-align: center; color: #fff; opacity: .7; font-size: 13px; }
