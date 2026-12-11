@@ -1,0 +1,88 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+body{margin:0;background:#f0f2f5;font:14px/1.5 "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;color:#303133}
+.wrap{width:1280px;padding:24px;box-sizing:border-box}
+.card{background:#fff;border-radius:8px;padding:18px 20px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+h2{margin:0 0 14px;font-size:18px}
+.q{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:14px;border:2px dashed #e6a23c;border-radius:8px;position:relative;margin-bottom:62px;background:#fffaf2}
+.q label{color:#606266;font-size:13px}.inp{border:1px solid #dcdfe6;border-radius:4px;padding:6px 10px;color:#a8abb2;background:#fff;min-width:110px}
+.sel{border:1px solid #dcdfe6;border-radius:4px;padding:6px 10px;background:#fff}
+.btn{border-radius:4px;padding:6px 16px;background:#409eff;color:#fff}.btn2{border-radius:4px;padding:6px 16px;border:1px solid #dcdfe6;background:#fff}
+.chip{display:inline-flex;gap:4px}.chip span{border:1px solid #dcdfe6;border-radius:12px;padding:2px 10px;font-size:12px;background:#fff}.chip span.on{background:#ecf5ff;border-color:#409eff;color:#409eff}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:#f5f7fa;color:#606266;font-weight:600;text-align:left;padding:10px 10px;border-bottom:1px solid #ebeef5;white-space:nowrap}
+td{padding:10px;border-bottom:1px solid #ebeef5;vertical-align:middle}
+.cov{display:flex;gap:6px}.h{width:86px;height:48px;border-radius:4px;background:linear-gradient(135deg,#8ec5fc,#e0c3fc)}.v{width:36px;height:48px;border-radius:4px;background:linear-gradient(135deg,#f6d365,#fda085)}
+.title b{display:block}.title small{color:#909399}
+.tcol{border:2px solid #409eff;background:#f4f9ff}
+th.tcol{background:#e8f3ff;color:#1f6fd1}
+.times{display:grid;grid-template-columns:auto auto;gap:3px 10px;font-size:12px;white-space:nowrap}
+.times .k{color:#909399}.times .new{color:#67c23a;font-weight:600}
+.sort{display:inline-flex;flex-direction:column;vertical-align:middle;margin-left:4px;line-height:6px}
+.sort i{width:0;height:0;border:5px solid transparent;display:block}
+.sort .u{border-bottom-color:#c0c4cc;margin-bottom:2px}.sort .d{border-top-color:#c0c4cc}
+.sort.desc .d{border-top-color:#409eff}.sort.asc .u{border-bottom-color:#409eff}
+.thtimes{display:flex;flex-direction:column;gap:4px;font-size:12px}
+.thtimes span{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:1px 6px;border-radius:4px}
+.thtimes span.act{background:#409eff;color:#fff}.thtimes span.act .sort .d{border-top-color:#fff}.thtimes span.act .sort .u{border-bottom-color:rgba(255,255,255,.5)}
+.tag{display:inline-block;font-size:12px;padding:0 6px;border-radius:3px;background:#f0f9eb;color:#67c23a;border:1px solid #e1f3d8}
+.merge{font-size:12px;color:#606266;white-space:nowrap}.merge div{display:flex;gap:6px}.merge .k{color:#909399}
+.mcol{background:#fdf6ec;border-left:2px dashed #e6a23c;border-right:2px dashed #e6a23c}
+.note{position:absolute;background:#303133;color:#fff;font-size:12px;padding:6px 10px;border-radius:6px;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+.badge{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#f56c6c;color:#fff;font-size:12px;font-weight:700;margin-right:6px}
+.legend{margin-top:18px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.legend div{background:#fff;border-radius:8px;padding:12px 14px;font-size:13px;color:#606266;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.legend b{color:#303133}
+.rel{position:relative}
+</style></head><body><div class="wrap">
+<div class="card">
+<h2>短剧管理 <span style="font-size:12px;color:#909399;font-weight:400">· 优化参考图</span></h2>
+<div class="q">
+ <span class="badge" style="position:absolute;left:-10px;top:-10px">3</span>
+ <label>标题</label><span class="inp">请输入标题</span>
+ <label>状态</label><span class="sel">已下架 ▾</span>
+ <label>时间类型</label><span class="sel" style="border-color:#409eff">中台更新时间 ▾</span>
+ <span class="inp" style="min-width:230px;color:#303133">2026-12-10 ~ 2026-12-11</span>
+ <span class="chip"><span class="on">今天</span><span>昨天</span><span>近 3 天</span></span>
+ <span class="btn">查询</span><span class="btn2">重置</span>
+</div>
+<div class="rel">
+<table>
+<thead><tr>
+ <th style="width:28px"><input type="checkbox"></th><th>封面（横 / 竖）</th><th>标题</th>
+ <th class="tcol rel" style="width:210px">
+  <span class="badge" style="position:absolute;left:-10px;top:-10px">1</span>
+  <div class="thtimes">
+   <span class="act">中台更新 <em class="sort desc"><i class="u"></i><i class="d"></i></em></span>
+   <span>发布时间 <em class="sort"><i class="u"></i><i class="d"></i></em></span>
+   <span>更新时间 <em class="sort"><i class="u"></i><i class="d"></i></em></span>
+  </div>
+ </th>
+ <th>季集</th><th>总播放量 <em class="sort"><i class="u"></i><i class="d"></i></em></th>
+ <th class="mcol rel"><span class="badge" style="position:absolute;left:-10px;top:-10px">4</span>收藏<br><small style="font-weight:400;color:#909399">量 / 次数</small></th>
+ <th class="mcol">热度 / 排序</th><th>状态</th><th>操作</th>
+</tr></thead>
+<tbody>
+<tr><td><input type="checkbox"></td><td><div class="cov"><div class="h"></div><div class="v"></div></div></td>
+<td class="title"><b>闪婚后，总裁每天都想...</b><small>来源：内容中台</small></td>
+<td class="tcol"><div class="times"><span class="k">中台</span><span class="new">12-11 09:42 · 新</span><span class="k">发布</span><span>12-11 10:05</span><span class="k">更新</span><span>12-11 10:05</span></div></td>
+<td>1 季 · 13/13</td><td>47</td><td class="mcol merge"><div><span class="k">量</span>0</div><div><span class="k">次</span>0</div></td><td class="mcol merge"><div><span class="k">热度</span>800</div><div><span class="k">排序</span>100</div></td><td><span class="tag" style="background:#f4f4f5;color:#909399;border-color:#e9e9eb">已下架</span></td><td style="color:#409eff;white-space:nowrap">编辑 · 管理季集</td></tr>
+<tr><td><input type="checkbox"></td><td><div class="cov"><div class="h" style="background:linear-gradient(135deg,#84fab0,#8fd3f4)"></div><div class="v" style="background:linear-gradient(135deg,#a1c4fd,#c2e9fb)"></div></div></td>
+<td class="title"><b>重生之千金归来</b><small>来源：内容中台</small></td>
+<td class="tcol"><div class="times"><span class="k">中台</span><span class="new">12-11 08:15 · 新</span><span class="k">发布</span><span>—</span><span class="k">更新</span><span>12-11 08:20</span></div></td>
+<td>1 季 · 3/20</td><td>12</td><td class="mcol merge"><div><span class="k">量</span>2</div><div><span class="k">次</span>3</div></td><td class="mcol merge"><div><span class="k">热度</span>600</div><div><span class="k">排序</span>100</div></td><td><span class="tag" style="background:#f4f4f5;color:#909399;border-color:#e9e9eb">已下架</span></td><td style="color:#409eff;white-space:nowrap">编辑 · 管理季集</td></tr>
+<tr><td><input type="checkbox"></td><td><div class="cov"><div class="h" style="background:linear-gradient(135deg,#fccb90,#d57eeb)"></div><div class="v" style="background:linear-gradient(135deg,#ff9a9e,#fecfef)"></div></div></td>
+<td class="title"><b>战神归来：龙王赘婿</b><small>来源：内容中台</small></td>
+<td class="tcol"><div class="times"><span class="k">中台</span><span>12-10 21:30</span><span class="k">发布</span><span>12-10 22:02</span><span class="k">更新</span><span>12-10 22:02</span></div></td>
+<td>1 季 · 30/30</td><td>1,205</td><td class="mcol merge"><div><span class="k">量</span>18</div><div><span class="k">次</span>25</div></td><td class="mcol merge"><div><span class="k">热度</span>950</div><div><span class="k">排序</span>98</div></td><td><span class="tag">已上架</span></td><td style="color:#409eff;white-space:nowrap">编辑 · 管理季集</td></tr>
+</tbody></table>
+<div class="note" style="left:430px;top:-48px"><span class="badge" style="background:#409eff">2</span>点一下 ▼ 最新在前，再点 ▲ 最早在前；当前按「中台更新」最新排序</div>
+</div>
+</div>
+<div class="legend">
+<div><span class="badge">1</span><b>三个时间合并成一列</b><br>中台更新 / 发布 / 更新时间放在同一个单元格，不用再往右滑，标题和封面始终看得到。当天新同步的标「新」。</div>
+<div><span class="badge">2</span><b>每个时间都能单独排序</b><br>表头三个时间各带 ▲▼ 图标，和「总播放量」一样：点一下最新在前，再点最早在前，选中的高亮显示。</div>
+<div><span class="badge">3</span><b>查询栏加时间筛选</b><br>先选时间类型，再选日期范围，或者直接点「今天 / 昨天 / 近 3 天」，筛出新更新的内容直接上架。</div>
+<div><span class="badge">4</span><b>相近字段合并显示</b><br>总收藏量和收藏次数合成一列，人工热度和排序合成一列；中台简介不在列表显示，编辑页里看。</div>
+<div style="grid-column:span 2"><b>封面预览</b>：鼠标悬停在封面上直接弹出大图，移开自动关闭，方便核对封面和标题（截图里没画出悬停状态）。</div>
+</div>
+</div></body></html>
