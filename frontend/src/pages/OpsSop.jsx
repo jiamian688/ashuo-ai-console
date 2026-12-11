@@ -88,6 +88,16 @@ const SOPS = [
       { title: '违规检查', bullets: ['（待补充：可参考表格「违规关键词库」）'] },
     ],
   },
+  {
+    key: 'short-drama',
+    // 正文在云端在线文档里编辑(带水印、可拖截图),这里只放入口
+    link: 'https://claude.ai/artifact/57hqHGuSd8A1sf7FkmpVUy',
+    icon: '📺',
+    title: '短剧运营',
+    meta: '内容待补充',
+    summary: '短剧板块的日常运营流程：同步上新、分类与标签、付费设置、上架排序、数据复盘。',
+    sections: [],
+  },
 ];
 
 // 步骤可以是一段文字,也可以是 { text, images: ['/sop-images/xxx/1.png', ...] } 带插图。
